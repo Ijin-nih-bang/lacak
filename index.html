@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pelacak Lokasi HP (Simulasi)</title>
+    <!-- Mengambil Library Leaflet (Peta Gratis) -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        h2 { color: #333; }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 10px 20px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover { background-color: #0056b3; }
+
+        #map {
+            height: 400px;
+            width: 100%;
+            border-radius: 8px;
+            display: none; /* Mapa disembunyikan dulu */
+            margin-top: 20px;
+        }
+
+        .status {
+            margin-top: 10px;
+            color: #666;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>🔍 Pelacak Lokasi Nomor HP</h2>
+        <p>Masukkan nomor telepon target (Format: 0812...)</p>
+        
+        <div class="input-group">
+            <input type="text" id="phoneNumber" placeholder="Contoh: 081234567890">
+            <button onclick="lacakLokasi()">Lacak</button>
+        </div>
+
+        <div id="status" class="status">Menunggu input...</div>
+        
+        <!-- Tempat Peta -->
+        <div id="map"></div>
+    </div>
+
+    <!-- Script Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Inisialisasi Peta (视角 awal)
+        var map = L.map('map').setView([-6.2088, 106.8456], 13); // Koordinat Jakarta
+
+        // Mengambil gambar tile peta (OpenStreetMap)
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        let marker;
+
+        function lacakLokasi() {
+            const phone = document.getElementById('phoneNumber').value;
+            const statusDiv = document.getElementById('status');
+            const mapDiv = document.getElementById('map');
+
+            if(phone === "") {
+                alert("Masukkan nomor HP terlebih dahulu!");
+                return;
+            }
+
+            // --- LOGIKA WEBSITE ---
+            // Karena kita tidak bisa melacak HP orang lain secara real-time,
+            // saya membuat simulasi di bawah ini.
+            
+            statusDiv.innerHTML = "⏳ Mencari sinyal nomor " + phone + "...";
+            mapDiv.style.display = 'block';
+
+            // Kita假装 mendapatkan lokasi (Misal: Lokasi acak di Jakarta)
+            // Di aplikasi nyata, ini akan取 data dari API Backend
+            setTimeout(() => {
+                statusDiv.innerHTML = "✅ Lokasi ditemukan! (Simulasi)";
+                
+                // Hapus marker lama jika ada
+                if (marker) {
+                    map.removeLayer(marker);
+                }
+
+                // Tambah marker baru di titik acak (demo)
+                const lat = -6.2088 + (Math.random() - 0.5) * 0.1;
+                const lng = 106.8456 + (Math.random() - 0.5) * 0.1;
+
+                marker = L.marker([lat, lng]).addTo(map)
+                    .bindPopup("<b>Lokasi Nomor:</b><br>" + phone)
+                    .openPopup();
+
+                map.setView([lat, lng], 15);
+            }, 2000); // Jeda 2 detik untuk simulasi loading
+        }
+    </script>
+</body>
+</html>
